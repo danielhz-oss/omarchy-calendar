@@ -34,6 +34,9 @@ Column {
   property string clockFormat: ""
   property string clockAltFormat: ""
   property string customFormat: ""
+  // "clock" | "icon": the bar face this widget shows.
+  property string display: "clock"
+  property bool iconShowsDay: false
   // The panel's clock: it is set again on every open, so the examples never
   // show the day the shell started.
   property date now: new Date()
@@ -111,6 +114,31 @@ Column {
   }
 
   spacing: Style.space(8)
+
+  ChoiceGroup {
+    foreground: root.foreground
+    fontFamily: root.fontFamily
+    label: root.tr("settings.barFace")
+    hint: root.tr("settings.barFaceHint")
+    options: [
+      { value: "clock", label: root.tr("settings.faceClock") },
+      { value: "icon", label: root.tr("settings.faceIcon") }
+    ]
+    value: root.display
+    onChosen: function(value) { root.pick("display", value) }
+  }
+
+  Gap { visible: root.display === "icon" }
+
+  ToggleRow {
+    visible: root.display === "icon"
+    foreground: root.foreground
+    fontFamily: root.fontFamily
+    label: root.tr("settings.iconShowsDay")
+    hint: root.tr("settings.iconShowsDayHint")
+    checked: root.iconShowsDay
+    onActivated: root.pick("iconShowsDay", !root.iconShowsDay)
+  }
 
   SettingsCaption {
     foreground: root.foreground

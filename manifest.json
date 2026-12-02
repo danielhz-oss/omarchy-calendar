@@ -9,9 +9,6 @@
   "kinds": [
     "bar-widget"
   ],
-  "omarchy": {
-    "clonedFrom": "omarchy.clock"
-  },
   "entryPoints": {
     "barWidget": "BarWidget.qml"
   },
@@ -51,6 +48,26 @@
         "type": "string",
         "label": "Alternate format",
         "defaultValue": "d MMMM 'W'ww yyyy"
+      },
+      {
+        "key": "display",
+        "type": "enum",
+        "label": "Bar face",
+        "options": ["clock", "icon"],
+        "defaultValue": "clock",
+        "description": "clock shows the time, icon shows a calendar glyph that opens the calendar."
+      },
+      {
+        "key": "iconGlyph",
+        "type": "string",
+        "label": "Calendar icon glyph",
+        "defaultValue": "\uf073"
+      },
+      {
+        "key": "iconShowsDay",
+        "type": "boolean",
+        "label": "Show the day number beside the icon",
+        "defaultValue": false
       },
       {
         "key": "customFormat",

@@ -36,6 +36,9 @@ Item {
   property string clockFormat: ""
   property string clockAltFormat: ""
   property string customFormat: ""
+  // "clock" | "icon": the bar face, and whether the icon carries the day.
+  property string display: "clock"
+  property bool iconShowsDay: false
   // The panel's clock, for the format examples.
   property date now: new Date()
 
@@ -252,6 +255,8 @@ Item {
         clockFormat: root.clockFormat
         clockAltFormat: root.clockAltFormat
         customFormat: root.customFormat
+        display: root.display
+        iconShowsDay: root.iconShowsDay
         now: root.now
         onPicked: function(values) { root.picked(values) }
         onEditingFinished: root.editingFinished()

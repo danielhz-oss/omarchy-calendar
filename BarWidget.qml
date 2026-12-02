@@ -20,6 +20,12 @@ BarWidget {
   id: root
   moduleName: "tmn73.calendar"
 
+  // The bar face. "clock" is the upstream clock label; "icon" is a calendar
+  // glyph, for running beside the stock clock instead of replacing it.
+  readonly property bool iconFace: setting("display", "clock") === "icon"
+  readonly property string iconGlyph: String(setting("iconGlyph", "\uf073") || "\uf073")
+  readonly property bool iconShowsDay: setting("iconShowsDay", false) === true
+
   property date displayDate: clock.date
   // Event state and countdowns use whole minutes, so a seconds format does not
   // compute them again on each tick.
@@ -82,6 +88,7 @@ BarWidget {
   }
 
   function cycleFormat() {
+    if (root.iconFace) return
     var current = String(configuredFormat)
     var next = Model.nextClockFormat(formatRing, current)
     if (next === "" || next === current) return
@@ -115,6 +122,7 @@ BarWidget {
   }
 
   function runClick(action) {
+    if (root.iconFace && action === "format") { togglePanel(); return }
     if (action === "join") join(null)
     else if (action === "format") cycleFormat()
     else togglePanel()
@@ -270,16 +278,17 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.vertical ? "" : root.clockText
+    text: root.vertical || root.iconFace ? "" : root.clockText
     labelVisible: false
-    hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== ""
+    hasVisualContent: root.iconFace ? true : (root.vertical ? root.verticalLines.length > 0 : text !== "")
     fixedWidth: root.vertical ? -1 : content.implicitWidth + scaledHorizontalMargin * 2
-    fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1
+    fixedHeight: root.vertical ? (root.iconFace ? Style.bar.iconSlot : root.verticalLines.length * Style.bar.iconSlot) : -1
     horizontalMargin: 8.75
     verticalPadding: 8.75
-    tooltipText: root.announcing
-      ? Model.text(root.barState.event.title) + "\n" + Model.clickTooltip(root.clickActions, root.language)
-      : Model.clickTooltip(root.clickActions, root.language)
+    tooltipText: (root.iconFace ? root.formatted(root.displayDate) + "\n" : "")
+      + (root.announcing
+        ? Model.text(root.barState.event.title) + "\n" + Model.clickTooltip(root.clickActions, root.language)
+        : Model.clickTooltip(root.clickActions, root.language))
 
     onPressed: function(b) {
       root.runClick(root.clickActions[b === Qt.RightButton ? "right" : b === Qt.MiddleButton ? "middle" : "left"])
@@ -291,8 +300,29 @@ BarWidget {
       anchors.centerIn: parent
       spacing: Style.space(8)
 
+      OpticalGlyph {
+        id: faceIcon
+        visible: root.iconFace
+        width: Style.bar.iconSlot
+        height: Style.bar.iconSlot
+        text: root.iconGlyph
+        fontFamily: button.fontFamily
+        fontSize: Style.bar.iconFont
+        color: button.foreground
+      }
+
+      BarText {
+        visible: root.iconFace && root.iconShowsDay
+        text: String(root.displayDate.getDate())
+        color: button.foreground
+        opacity: 0.75
+        font.family: button.fontFamily
+        font.pixelSize: Math.round(button.fontSize * 0.8)
+      }
+
       BarText {
         id: clockLabel
+        visible: !root.iconFace
         text: root.clockText
         color: button.foreground
         font.family: button.fontFamily
@@ -349,8 +379,18 @@ BarWidget {
       visible: root.vertical
       anchors.fill: parent
 
+      OpticalGlyph {
+        visible: root.iconFace
+        width: button.width
+        height: Style.bar.iconSlot
+        text: root.iconGlyph
+        fontFamily: button.fontFamily
+        fontSize: Style.bar.iconFont
+        color: root.emphasized ? root.phaseColor : button.foreground
+      }
+
       Repeater {
-        model: root.verticalLines
+        model: root.iconFace ? [] : root.verticalLines
 
         OpticalGlyph {
           required property string modelData

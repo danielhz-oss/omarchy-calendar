@@ -1061,6 +1061,8 @@ Panel {
                   barVertical: root.barVertical
                   clockFormat: String(root.setting(root.barVertical ? "verticalFormat" : "format", Model.defaultClockFormat(root.barVertical)))
                   clockAltFormat: String(root.setting(root.barVertical ? "verticalFormatAlt" : "formatAlt", Model.defaultAltClockFormat(root.barVertical)))
+                  display: String(root.setting("display", "clock"))
+                  iconShowsDay: root.setting("iconShowsDay", false) === true
                   now: root.nowTick
                   customFormat: String(root.setting(root.barVertical ? "customVerticalFormat" : "customFormat", ""))
                   syncState: root.syncState
